@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日商簿記3級 ハイブリッド仕訳演習</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+      --font-mono: 'SF Mono', 'Consolas', 'Menlo', ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .topbar-stats .sep {
+      color: var(--border-strong);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    /* Settings Panel (Collapsible) */
+    .settings-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .settings-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .settings-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 14px;
+    }
+
+    .settings-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .input-text {
+      flex: 1;
+      min-width: 240px;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .settings-status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .settings-status.saved {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Mode Bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 16px;
+      min-height: 40px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .select-compact {
+      min-height: 42px;
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn-danger-text {
+      background: transparent;
+      color: var(--error);
+      border: 1px solid var(--error-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-danger-text:hover {
+      background: var(--error-bg);
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Meta row (zero-pill typography) */
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-topic {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .question-text {
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.75;
+      color: var(--text);
+      margin: 0 0 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Notice / Alert Box */
+    .notice {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .notice.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #78350f;
+    }
+
+    .notice.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error);
+    }
+
+    .notice-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Journal Entry Grid (Net Exam Style) */
+    .journal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .journal-side {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .side-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .side-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .side-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .entry-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .account-select, .amount-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      font-size: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .amount-input {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 44px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-add-row {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      min-height: 38px;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .btn-add-row:hover {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Totals Bar */
+    .totals-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .totals-nums {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .balance-indicator {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .balance-ok {
+      color: var(--success);
+    }
+
+    .balance-diff {
+      color: var(--text-muted);
+    }
+
+    /* Form Actions */
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-left {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Grading Result */
+    .result-panel {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-banner {
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .result-banner.correct {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+
+    .result-banner.incorrect {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error);
+    }
+
+    .result-heading {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-sub {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .answer-comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .answer-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      background: var(--bg);
+    }
+
+    .answer-box-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .ledger-table th, .ledger-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .ledger-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .ledger-table td.num, .ledger-table th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .explanation-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+    }
+
+    .explanation-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+
+    .explanation-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state h2 {
+      font-size: 18px;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+
+    .empty-state p {
+      margin: 0 0 20px;
+      font-size: 14px;
+    }
+
+    .footer {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-text-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .btn-text-link:hover {
+      color: var(--text);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .topbar-inner {
+        padding: 12px 16px;
+      }
+
+      .topbar-stats {
+        display: none;
+      }
+
+      .container {
+        padding: 16px 14px 40px;
+      }
+
+      .card {
+        padding: 18px 16px;
+      }
+
+      .journal-grid, .answer-comparison {
+        grid-template-columns: 1fr;
+      }
+
+      .entry-row {
+        grid-template-columns: 1.2fr 1fr auto;
+      }
+
+      .mode-tabs {
+        width: 100%;
+      }
+
+      .mode-tab {
+        flex: 1;
+        text-align: center;
+        padding: 9px 8px;
+        font-size: 13px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">日商簿記3級 仕訳演習</div>
+      <div class="topbar-stats" id="headerStats">
+        <span>解答 <strong class="mono-num" id="statTotal">0</strong>問</span>
+        <span class="sep">·</span>
+        <span>正答率 <strong class="mono-num" id="statRate">0%</strong></span>
+        <span class="sep">·</span>
+        <span>連続正解 <strong class="mono-num" id="statStreak">0</strong></span>
+      </div>
+      <button type="button" class="btn-outline" id="toggleSettingsBtn">API設定</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Gemini API Settings Panel -->
+    <section class="settings-panel" id="settingsPanel" aria-label="Gemini APIキー設定">
+      <div class="settings-header">
+        <h2 class="settings-title">Gemini APIキー設定（AI初見問題モード用）</h2>
+        <button type="button" class="btn-text-link" id="closeSettingsBtn">閉じる</button>
+      </div>
+      <p class="settings-desc">
+        Google AI Studio で取得した無料の Gemini APIキーを入力して保存すると、「AI初見問題モード（gemini-2.5-flash）」が利用できます。キーはお使いのブラウザ内（localStorage）にのみ保存され、外部サーバーへは送信されません。なお、「無限ランダム演習モード」はAPIキー不要・完全オフラインで動作します。
+      </p>
+      <div class="settings-row">
+        <input
+          type="password"
+          id="apiKeyInput"
+          class="input-text"
+          placeholder="AIzaSy...（Gemini APIキーを入力）"
+          autocomplete="off"
+        >
+        <button type="button" class="btn-primary" id="saveApiKeyBtn">保存する</button>
+        <button type="button" class="btn-danger-text" id="clearApiKeyBtn">削除</button>
+      </div>
+      <div class="settings-status" id="apiKeyStatus"></div>
+    </section>
+
+    <!-- Mode Toolbar -->
+    <div class="toolbar">
+      <div class="mode-tabs" role="tablist" aria-label="出題モード">
+        <button type="button" class="mode-tab active" data-mode="random" role="tab" aria-selected="true">無限ランダム演習</button>
+        <button type="button" class="mode-tab" data-mode="ai" role="tab" aria-selected="false">AI初見問題</button>
+        <button type="button" class="mode-tab" data-mode="review" role="tab" aria-selected="false" id="reviewTabBtn">復習モード (0)</button>
+      </div>
+
+      <div class="toolbar-controls" id="randomControls">
+        <select id="randomCategorySelect" class="select-compact" aria-label="出題論点の選択">
+          <option value="all">すべての論点（10パターン）</option>
+          <option value="merchandise">商品売買（三分法・諸掛・返品）</option>
+          <option value="cash_bank">現金過不足・当座預金（当座借越）</option>
+          <option value="notes">手形・電子記録債権/債務</option>
+          <option value="fixed_assets">固定資産（減価償却・売却）</option>
+          <option value="allowance">貸倒引当金・貸倒処理</option>
+          <option value="accruals_tax">経過勘定・給与源泉・法人税等</option>
+        </select>
+        <button type="button" class="btn-primary" id="nextRandomBtn">新しい問題を生成</button>
+      </div>
+
+      <div class="toolbar-controls" id="aiControls" style="display: none;">
+        <select id="aiTopicSelect" class="select-compact" aria-label="AI出題テーマ">
+          <option value="おまかせ（日商簿記3級の重要論点からランダム）">テーマ：おまかせ</option>
+          <option value="商品売買（三分法・諸掛・前払金・前受金・返品）">テーマ：商品売買</option>
+          <option value="現金過不足・小口現金・当座預金・当座借越">テーマ：現金・預金</option>
+          <option value="受取手形・支払手形・電子記録債権・電子記録債務">テーマ：手形・電債</option>
+          <option value="固定資産の購入・減価償却（月割計算）・売却">テーマ：固定資産</option>
+          <option value="貸倒引当金（差額補充法）・貸倒損失・償却債権取立益">テーマ：貸倒引当金</option>
+          <option value="決算整理（経過勘定・消耗品・売上原価の算定・法人税等）">テーマ：決算整理</option>
+        </select>
+        <button type="button" class="btn-primary" id="generateAiBtn">AIで新作問題を作る</button>
+      </div>
+
+      <div class="toolbar-controls" id="reviewControls" style="display: none;">
+        <button type="button" class="btn-secondary" id="nextReviewBtn">次の復習問題</button>
+        <button type="button" class="btn-danger-text" id="clearReviewBtn">復習リストを空にする</button>
+      </div>
+    </div>
+
+    <!-- Main Exam Card -->
+    <section class="card" id="mainCard">
+      <div id="inlineAlert"></div>
+
+      <div id="questionArea">
+        <div class="question-meta">
+          <div class="meta-left">
+            <span class="meta-topic" id="qTopic">論点</span>
+            <span>·</span>
+            <span id="qSource">無限ランダム生成</span>
+            <span id="qExtraMeta"></span>
+          </div>
+          <span class="mono-num" id="qNumber">#1</span>
+        </div>
+
+        <p class="question-text" id="qText"></p>
+
+        <form id="journalForm" autocomplete="off">
+          <div class="journal-grid">
+            <!-- Debit Side -->
+            <div class="journal-side">
+              <div class="side-header">
+                <span class="side-title">借方（左側）</span>
+                <span class="side-subtitle">資産＋・費用＋・負債−</span>
+              </div>
+              <div class="entry-rows" id="debitRows"></div>
+              <button type="button" class="btn-add-row" id="addDebitRowBtn">＋ 借方の行を追加</button>
+            </div>
+
+            <!-- Credit Side -->
+            <div class="journal-side">
+              <div class="side-header">
+                <span class="side-title">貸方（右側）</span>
+                <span class="side-subtitle">負債＋・純資産＋・収益＋</span>
+              </div>
+              <div class="entry-rows" id="creditRows"></div>
+              <button type="button" class="btn-add-row" id="addCreditRowBtn">＋ 貸方の行を追加</button>
+            </div>
+          </div>
+
+          <div class="totals-bar">
+            <div class="totals-nums">
+              <span>借方合計：<strong class="mono-num" id="debitTotal">0</strong> 円</span>
+              <span>貸方合計：<strong class="mono-num" id="creditTotal">0</strong> 円</span>
+            </div>
+            <span class="balance-indicator balance-diff" id="balanceStatus">金額を入力してください</span>
+          </div>
+
+          <div id="validationMsg"></div>
+
+          <div class="form-actions">
+            <div class="action-left">
+              <button type="submit" class="btn-primary" id="submitAnswerBtn">解答を確定する</button>
+              <button type="button" class="btn-secondary" id="resetInputBtn">入力をクリア</button>
+            </div>
+            <button type="button" class="btn-secondary" id="afterNextBtn" style="display: none;">次の問題へ進む</button>
+          </div>
+        </form>
+
+        <!-- Result & Explanation -->
+        <div class="result-panel" id="resultPanel" style="display: none;">
+          <div class="result-banner" id="resultBanner">
+            <div class="result-heading" id="resultHeading"></div>
+            <div class="result-sub" id="resultSub"></div>
+          </div>
+
+          <div class="answer-comparison">
+            <div class="answer-box">
+              <h3 class="answer-box-title">あなたの解答</h3>
+              <table class="ledger-table" id="userAnswerTable"></table>
+            </div>
+            <div class="answer-box">
+              <h3 class="answer-box-title">正解の仕訳</h3>
+              <table class="ledger-table" id="correctAnswerTable"></table>
+            </div>
+          </div>
+
+          <div class="explanation-box">
+            <h3 class="explanation-title">解説</h3>
+            <p class="explanation-text" id="explanationText"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none;"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>日商簿記3級 仕訳演習 · ブラウザ完結型（オフラインランダム生成＋Gemini API対応）</span>
+    <button type="button" class="btn-text-link" id="resetStatsBtn">学習成績をリセット</button>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. 勘定科目マスター（日商簿記3級 現行範囲）
+      // ==========================================
+      const ACCOUNT_GROUPS = [
+        {
+          group: '資産・評価勘定',
+          items: [
+            '現金', '小口現金', '普通預金', '当座預金', '受取手形', '売掛金',
+            '電子記録債権', '貸倒引当金', '前払金', '立替金', '仮払金', '未収入金',
+            '前払費用', '未収収益', '繰越商品', '建物', '備品', '車両運搬具',
+            '土地', '減価償却累計額'
+          ]
+        },
+        {
+          group: '負債',
+          items: [
+            '支払手形', '買掛金', '電子記録債務', '借入金', '当座借越',
+            '前受金', '預り金', '仮受金', '未払金', '未払法人税等',
+            '未払費用', '前受収益'
+          ]
+        },
+        {
+          group: '純資産',
+          items: ['資本金', '繰越利益剰余金']
+        },
+        {
+          group: '収益',
+          items: [
+            '売上', '受取利息', '受取手数料', '受取家賃', '雑益',
+            '貸倒引当金戻入', '固定資産売却益', '償却債権取立益'
+          ]
+        },
+        {
+          group: '費用',
+          items: [
+            '仕入', '発送費', '給料', '旅費交通費', '通信費', '消耗品費',
+            '水道光熱費', '支払家賃', '支払利息', '支払手数料', '広告宣伝費',
+            '租税公課', '保険料', '減価償却費', '貸倒引当金繰入', '貸倒損失',
+            '雑損', '現金過不足', '固定資産売却損', '法人税、住民税及び事業税'
+          ]
+        }
+      ];
+
+      const ALL_ACCOUNTS = ACCOUNT_GROUPS.flatMap(g => g.items);
+
+      // ==========================================
+      // 2. ユーティリティ関数
+      // ==========================================
+      const STORAGE_KEYS = {
+        API_KEY: 'boki3_gemini_api_key',
+        REVIEW: 'boki3_review_queue',
+        STATS: 'boki3_stats'
+      };
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function fmt(n) {
+        return Number(n).toLocaleString('ja-JP');
+      }
+
+      function normalizeNumberInput(str) {
+        if (!str) return 0;
+        const half = String(str)
+          .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+          .replace(/[,，\s円¥]/g, '');
+        const num = parseInt(half, 10);
+        return Number.isFinite(num) && num >= 0 ? num : 0;
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ==========================================
+      // 3. 無限ランダム生成ロジック（10論点・高精度計算）
+      // ==========================================
+      const GENERATORS = [
+        // Pattern 1: 商品売買（三分法・仕入と当社負担引取運賃 / 仕入返品）
+        {
+          category: 'merchandise',
+          fn: function () {
+            if (Math.random() < 0.65) {
+              const item = pick(['商品A', '商品B', 'オフィス用品', '雑貨品']);
+              const supplier = pick(['東京商店', '大阪商事', '横浜物産', '名古屋商会']);
+              const unitPrice = randInt(5, 35) * 100;
+              const qty = randInt(10, 45);
+              const subtotal = unitPrice * qty;
+              const freight = randInt(2, 12) * 500;
+              const total = subtotal + freight;
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '商品売買（仕入と引取運賃）',
+                question: `${supplier}より${item}（単価 ${fmt(unitPrice)}円）を ${qty}個 仕入れ、代金は掛けとした。また、引取運賃（当社負担）${fmt(freight)}円を現金で支払った。`,
+                debit: [{ account: '仕入', amount: total }],
+                credit: [
+                  { account: '買掛金', amount: subtotal },
+                  { account: '現金', amount: freight }
+                ],
+                explanation:
+                  `1. 商品代金：${fmt(unitPrice)}円 × ${qty}個 ＝ ${fmt(subtotal)}円（掛けのため「買掛金」の増加＝貸方）\n` +
+                  `2. 当社負担の引取運賃（仕入諸掛）${fmt(freight)}円は、仕入原価に含めて「仕入」勘定に加算します。\n` +
+                  `3. したがって、借方は 仕入 ${fmt(subtotal)}円 ＋ ${fmt(freight)}円 ＝ ${fmt(total)}円、貸方は 買掛金 ${fmt(subtotal)}円 と 現金 ${fmt(freight)}円 となります。`
+              };
+            } else {
+              const supplier = pick(['神戸商会', '札幌商店', '福岡物産']);
+              const unitPrice = randInt(8, 30) * 100;
+              const totalQty = randInt(20, 50);
+              const returnQty = randInt(2, 8);
+              const returnAmt = unitPrice * returnQty;
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '商品売買（仕入返品）',
+                question: `先に${supplier}から掛けで仕入れていた商品（単価 ${fmt(unitPrice)}円、${totalQty}個）のうち、品違いのため ${returnQty}個 を同社へ返品し、買掛金と相殺した。`,
+                debit: [{ account: '買掛金', amount: returnAmt }],
+                credit: [{ account: '仕入', amount: returnAmt }],
+                explanation:
+                  `1. 返品額：単価 ${fmt(unitPrice)}円 × ${returnQty}個 ＝ ${fmt(returnAmt)}円\n` +
+                  `2. 仕入の取消しとなるため、貸方に「仕入 ${fmt(returnAmt)}円」を記入し、同時に掛け代金が減少するため借方に「買掛金 ${fmt(returnAmt)}円」を記入します。`
+              };
+            }
+          }
+        },
+
+        // Pattern 2: 商品売買（売上と発送費：先方負担立替 vs 当社負担）
+        {
+          category: 'merchandise',
+          fn: function () {
+            const client = pick(['関西百貨店', '中央マート', 'みなと商店', 'さくら商事']);
+            const unitPrice = randInt(10, 45) * 100;
+            const qty = randInt(10, 40);
+            const salesAmt = unitPrice * qty;
+            const freight = randInt(2, 10) * 500;
+            const isBuyerBurden = Math.random() < 0.55;
+
+            if (isBuyerBurden) {
+              const totalReceivable = salesAmt + freight;
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '商品売買（売上・先方負担発送費）',
+                question: `${client}へ商品（単価 ${fmt(unitPrice)}円）を ${qty}個 売り上げ、代金は掛けとした。なお、発送費 ${fmt(freight)}円を現金で立て替え払いした（先方負担であり、売掛金に含めて処理する）。`,
+                debit: [{ account: '売掛金', amount: totalReceivable }],
+                credit: [
+                  { account: '売上', amount: salesAmt },
+                  { account: '現金', amount: freight }
+                ],
+                explanation:
+                  `1. 売上代金：${fmt(unitPrice)}円 × ${qty}個 ＝ ${fmt(salesAmt)}円（収益の発生＝貸方「売上」）\n` +
+                  `2. 先方負担の発送費 ${fmt(freight)}円は、指示通り「売掛金」に含めて請求します（現金支払＝貸方「現金」）。\n` +
+                  `3. よって借方は 売掛金 ${fmt(salesAmt)}円 ＋ ${fmt(freight)}円 ＝ ${fmt(totalReceivable)}円 となります。`
+              };
+            } else {
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '商品売買（売上・当社負担発送費）',
+                question: `${client}へ商品（単価 ${fmt(unitPrice)}円）を ${qty}個 売り上げ、代金は掛けとした。なお、当社負担の発送費 ${fmt(freight)}円を現金で支払った。`,
+                debit: [
+                  { account: '売掛金', amount: salesAmt },
+                  { account: '発送費', amount: freight }
+                ],
+                credit: [
+                  { account: '売上', amount: salesAmt },
+                  { account: '現金', amount: freight }
+                ],
+                explanation:
+                  `1. 売上代金：${fmt(unitPrice)}円 × ${qty}個 ＝ ${fmt(salesAmt)}円（借方「売掛金」、貸方「売上」）\n` +
+                  `2. 当社負担の発送費（売上諸掛）${fmt(freight)}円は、費用科目である「発送費」で処理し、現金の減少として貸方に「現金 ${fmt(freight)}円」を記入します。`
+              };
+            }
+          }
+        },
+
+        // Pattern 3: 現金過不足（期中発見 / 決算整理）
+        {
+          category: 'cash_bank',
+          fn: function () {
+            if (Math.random() < 0.45) {
+              const bookCash = randInt(40, 150) * 1000;
+              const diff = randInt(1, 15) * 500;
+              const isShort = Math.random() < 0.5;
+              const actualCash = isShort ? bookCash - diff : bookCash + diff;
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '現金過不足（期中発見）',
+                question: `現金の実際有高を調査したところ ${fmt(actualCash)}円 であったが、現金出納帳の帳簿残高は ${fmt(bookCash)}円 であったため、差額を現金過不足勘定で処理した。なお、原因は不明である。`,
+                debit: [{ account: isShort ? '現金過不足' : '現金', amount: diff }],
+                credit: [{ account: isShort ? '現金' : '現金過不足', amount: diff }],
+                explanation: isShort
+                  ? `帳簿残高（${fmt(bookCash)}円）より実際有高（${fmt(actualCash)}円）の方が ${fmt(diff)}円 少ないため、帳簿上の現金を減らします（貸方「現金 ${fmt(diff)}円」）。相手勘定は借方「現金過不足」です。`
+                  : `帳簿残高（${fmt(bookCash)}円）より実際有高（${fmt(actualCash)}円）の方が ${fmt(diff)}円 多いため、帳簿上の現金を増やします（借方「現金 ${fmt(diff)}円」）。相手勘定は貸方「現金過不足」です。`
+              };
+            } else {
+              const knownAmt = randInt(2, 12) * 500;
+              const unknownAmt = randInt(1, 8) * 500;
+              const totalDiff = knownAmt + unknownAmt;
+              const isDebitBal = Math.random() < 0.5;
+
+              if (isDebitBal) {
+                const expenseAcc = pick(['通信費', '旅費交通費', '消耗品費']);
+                return {
+                  id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                  source: 'random',
+                  topic: '現金過不足（決算整理・不足）',
+                  question: `決算にあたり、現金過不足勘定の借方残高 ${fmt(totalDiff)}円 の原因を調査したところ、${fmt(knownAmt)}円 は${expenseAcc}の支払額の記入漏れであることが判明した。残額については原因が不明なため適切に処理した。`,
+                  debit: [
+                    { account: expenseAcc, amount: knownAmt },
+                    { account: '雑損', amount: unknownAmt }
+                  ],
+                  credit: [{ account: '現金過不足', amount: totalDiff }],
+                  explanation:
+                    `1. 借方残高 ${fmt(totalDiff)}円 の「現金過不足」を決算でゼロにするため、貸方に「現金過不足 ${fmt(totalDiff)}円」を記入します。\n` +
+                    `2. 原因判明分 ${fmt(knownAmt)}円 は「${expenseAcc}」に振り替え、残額（${fmt(totalDiff)}円 − ${fmt(knownAmt)}円 ＝ ${fmt(unknownAmt)}円）は現金不足の原因不明分として「雑損」で処理します。`
+                };
+              } else {
+                const revAcc = pick(['受取手数料', '受取利息']);
+                return {
+                  id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                  source: 'random',
+                  topic: '現金過不足（決算整理・過剰）',
+                  question: `決算にあたり、現金過不足勘定の貸方残高 ${fmt(totalDiff)}円 の原因を調査したところ、${fmt(knownAmt)}円 は${revAcc}の受領額の記入漏れであることが判明した。残額については原因が不明なため適切に処理した。`,
+                  debit: [{ account: '現金過不足', amount: totalDiff }],
+                  credit: [
+                    { account: revAcc, amount: knownAmt },
+                    { account: '雑益', amount: unknownAmt }
+                  ],
+                  explanation:
+                    `1. 貸方残高 ${fmt(totalDiff)}円 の「現金過不足」を決算でゼロにするため、借方に「現金過不足 ${fmt(totalDiff)}円」を記入します。\n` +
+                    `2. 原因判明分 ${fmt(knownAmt)}円 は「${revAcc}」に振り替え、残額（${fmt(totalDiff)}円 − ${fmt(knownAmt)}円 ＝ ${fmt(unknownAmt)}円）は現金過剰の原因不明分として「雑益」で処理します。`
+                };
+              }
+            }
+          }
+        },
+
+        // Pattern 4: 当座預金と当座借越（期中払出・決算整理）
+        {
+          category: 'cash_bank',
+          fn: function () {
+            if (Math.random() < 0.5) {
+              const balance = randInt(5, 25) * 10000;
+              const overdraft = randInt(3, 18) * 10000;
+              const payment = balance + overdraft;
+              const limit = Math.ceil((overdraft + 100000) / 100000) * 100000;
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '当座預金（当座借越・期中取引）',
+                question: `銀行と当座借越契約（借越限度額 ${fmt(limit)}円）を結んでおり、当座預金残高は ${fmt(balance)}円 であったが、買掛金 ${fmt(payment)}円 の支払いのため小切手を振り出した。（※期中は当座預金勘定のみで処理する方法による）`,
+                debit: [{ account: '買掛金', amount: payment }],
+                credit: [{ account: '当座預金', amount: payment }],
+                explanation:
+                  `現行の日商簿記3級（一勘定制）では、当座借越限度額内であれば残高（${fmt(balance)}円）を超えて振り出した場合も、期中はすべて「当座預金」勘定で処理します。決算時に貸方残高（${fmt(overdraft)}円）となっていれば「当座借越」へ振り替えます。`
+              };
+            } else {
+              const overdraft = randInt(4, 35) * 10000;
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '当座借越（決算整理）',
+                question: `決算にあたり、当座預金勘定の残高を確認したところ、貸方残高（当座借越）が ${fmt(overdraft)}円 であったため、当座借越勘定へ振り替えた。`,
+                debit: [{ account: '当座預金', amount: overdraft }],
+                credit: [{ account: '当座借越', amount: overdraft }],
+                explanation:
+                  `期中に当座預金勘定のみで処理した結果、決算時に当座預金が貸方残高（マイナス残高）となっている場合、借方「当座預金 ${fmt(overdraft)}円」として残高をゼロにし、貸方「当座借越 ${fmt(overdraft)}円」（負債）に振り替えます。`
+              };
+            }
+          }
+        },
+
+        // Pattern 5: 手形・電子記録債権/債務
+        {
+          category: 'notes',
+          fn: function () {
+            const amount = randInt(15, 95) * 10000;
+            const variant = randInt(1, 3);
+            if (variant === 1) {
+              const client = pick(['あおば商事', 'みどり産業', 'さくら株式会社']);
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '電子記録債権の発生',
+                question: `${client}に対する売掛金 ${fmt(amount)}円 の決済として、同社を債務者、当社を債権者とする電子記録債権の発生記録を行った。`,
+                debit: [{ account: '電子記録債権', amount: amount }],
+                credit: [{ account: '売掛金', amount: amount }],
+                explanation:
+                  `電子記録債権の発生記録を行ったときは、資産である「電子記録債権 ${fmt(amount)}円」を借方に計上し、減少した「売掛金 ${fmt(amount)}円」を貸方に記入します。`
+              };
+            } else if (variant === 2) {
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '約束手形の決済',
+                question: `仕入先に振り出していた約束手形 ${fmt(amount)}円 が満期日となり、当社の当座預金口座から引き落とされた旨の連絡を受けた。`,
+                debit: [{ account: '支払手形', amount: amount }],
+                credit: [{ account: '当座預金', amount: amount }],
+                explanation:
+                  `振り出していた約束手形が決済されたときは、負債の減少として借方に「支払手形 ${fmt(amount)}円」、口座からの引き落としとして貸方に「当座預金 ${fmt(amount)}円」を記入します。`
+              };
+            } else {
+              const supplier = pick(['北陸製鋼', '東海パーツ', '西日本物産']);
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '電子記録債務の発生',
+                question: `${supplier}に対する買掛金 ${fmt(amount)}円 の支払いのため、取引銀行を通じて電子記録債務の発生記録を行った。`,
+                debit: [{ account: '買掛金', amount: amount }],
+                credit: [{ account: '電子記録債務', amount: amount }],
+                explanation:
+                  `買掛金の決済として電子記録債務を発生させた場合、買掛金（負債）の減少として借方「買掛金 ${fmt(amount)}円」、新たな負債の発生として貸方「電子記録債務 ${fmt(amount)}円」を記入します。`
+              };
+            }
+          }
+        },
+
+        // Pattern 6: 固定資産の減価償却（月割計算含む・定額法）
+        {
+          category: 'fixed_assets',
+          fn: function () {
+            const asset = pick(['備品', '車両運搬具', '建物']);
+            const years = asset === '建物' ? pick([10, 20]) : pick([4, 5, 6, 8]);
+            const monthlyDep = randInt(5, 35) * 1000;
+            const cost = monthlyDep * 12 * years;
+            const periodChoices = [
+              { label: '当期首（4月1日）', months: 12 },
+              { label: '当期7月1日', months: 9 },
+              { label: '当期10月1日', months: 6 },
+              { label: '当期1月1日', months: 3 }
+            ];
+            const period = pick(periodChoices);
+            const dep = monthlyDep * period.months;
+
+            return {
+              id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+              source: 'random',
+              topic: `減価償却（定額法・${period.months === 12 ? '1年分' : '月割計算'}）`,
+              question: `決算日（3月31日、会計期間は4月1日〜3月31日）にあたり、${period.label}に取得して事業の用に供した${asset}（取得原価 ${fmt(cost)}円、耐用年数 ${years}年、残存価額 ゼロ）について、定額法（間接法）により減価償却を行う。`,
+              debit: [{ account: '減価償却費', amount: dep }],
+              credit: [{ account: '減価償却累計額', amount: dep }],
+              explanation:
+                `1. 年間の減価償却費：取得原価 ${fmt(cost)}円 ÷ ${years}年 ＝ ${fmt(monthlyDep * 12)}円\n` +
+                (period.months < 12
+                  ? `2. 当期の使用月数：${period.label}〜3月31日 ＝ ${period.months}ヶ月分\n3. 当期の減価償却費：${fmt(monthlyDep * 12)}円 × ${period.months}ヶ月 ÷ 12ヶ月 ＝ ${fmt(dep)}円\n`
+                  : `2. 期首取得のため12ヶ月分（${fmt(dep)}円）を計上します。\n`) +
+                `※ 間接法のため、貸方は「${asset}」ではなく「減価償却累計額」を使用します。`
+            };
+          }
+        },
+
+        // Pattern 7: 固定資産の売却（売却損・売却益）
+        {
+          category: 'fixed_assets',
+          fn: function () {
+            const asset = pick(['備品', '車両運搬具']);
+            const cost = randInt(40, 150) * 10000;
+            const accum = Math.round((cost * randInt(3, 7)) / 10 / 1000) * 1000;
+            const bookVal = cost - accum;
+            const isGain = Math.random() < 0.45;
+            const diff = randInt(2, 15) * 10000;
+            const sellPrice = isGain ? bookVal + diff : Math.max(10000, bookVal - diff);
+            const actualDiff = Math.abs(sellPrice - bookVal);
+            const payMethod = Math.random() < 0.5 ? { acc: '未収入金', text: '代金は月末に受け取ることにした' } : { acc: '普通預金', text: '代金は普通預金口座に振り込まれた' };
+
+            const debit = [
+              { account: '減価償却累計額', amount: accum },
+              { account: payMethod.acc, amount: sellPrice }
+            ];
+            const credit = [{ account: asset, amount: cost }];
+
+            if (sellPrice < bookVal) {
+              debit.push({ account: '固定資産売却損', amount: actualDiff });
+            } else if (sellPrice > bookVal) {
+              credit.push({ account: '固定資産売却益', amount: actualDiff });
+            }
+
+            return {
+              id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+              source: 'random',
+              topic: `固定資産の売却（${sellPrice < bookVal ? '売却損' : '売却益'}）`,
+              question: `期首において、これまで使用していた${asset}（取得原価 ${fmt(cost)}円、減価償却累計額 ${fmt(accum)}円、間接法）を ${fmt(sellPrice)}円 で売却し、${payMethod.text}。`,
+              debit: debit,
+              credit: credit,
+              explanation:
+                `1. 売却時の帳簿価額：取得原価 ${fmt(cost)}円 − 減価償却累計額 ${fmt(accum)}円 ＝ ${fmt(bookVal)}円\n` +
+                `2. 売却価額（${fmt(sellPrice)}円）と帳簿価額（${fmt(bookVal)}円）の差額は ${fmt(actualDiff)}円。\n` +
+                (sellPrice < bookVal
+                  ? `3. 帳簿価額より安く売れたため、差額 ${fmt(actualDiff)}円 を借方に「固定資産売却損」として計上します。`
+                  : `3. 帳簿価額より高く売れたため、差額 ${fmt(actualDiff)}円 を貸方に「固定資産売却益」として計上します。`)
+            };
+          }
+        },
+
+        // Pattern 8: 貸倒引当金の設定（差額補充法）・貸倒処理
+        {
+          category: 'allowance',
+          fn: function () {
+            if (Math.random() < 0.65) {
+              const notes = randInt(10, 50) * 10000;
+              const ar = randInt(20, 80) * 10000;
+              const rate = pick([2, 3, 4, 5]);
+              const target = ((notes + ar) * rate) / 100;
+              const isReversal = Math.random() < 0.25;
+              const prev = isReversal
+                ? target + randInt(1, 5) * 1000
+                : Math.max(0, target - randInt(2, 12) * 1000);
+              const diff = Math.abs(target - prev);
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: `貸倒引当金（差額補充法・${isReversal ? '戻入' : '繰入'}）`,
+                question: `決算にあたり、受取手形 ${fmt(notes)}円 および売掛金 ${fmt(ar)}円 の期末残高合計に対して、貸倒実績率 ${rate}% の貸倒引当金を差額補充法により設定する。なお、決算整理前の貸倒引当金残高は ${fmt(prev)}円 である。`,
+                debit: [{ account: isReversal ? '貸倒引当金' : '貸倒引当金繰入', amount: diff }],
+                credit: [{ account: isReversal ? '貸倒引当金戻入' : '貸倒引当金', amount: diff }],
+                explanation:
+                  `1. 期末債権合計：受取手形 ${fmt(notes)}円 ＋ 売掛金 ${fmt(ar)}円 ＝ ${fmt(notes + ar)}円\n` +
+                  `2. 必要な貸倒引当金：${fmt(notes + ar)}円 × ${rate}% ＝ ${fmt(target)}円\n` +
+                  (isReversal
+                    ? `3. 決算整理前残高（${fmt(prev)}円）が設定額（${fmt(target)}円）を上回っているため、差額 ${fmt(diff)}円 を取り崩して貸方「貸倒引当金戻入」（収益）とします。`
+                    : `3. 差額補充法：${fmt(target)}円 − 決算整理前残高 ${fmt(prev)}円 ＝ ${fmt(diff)}円 を追加計上します（借方「貸倒引当金繰入」／貸方「貸倒引当金」）。`)
+              };
+            } else {
+              const allowance = randInt(3, 15) * 1000;
+              const shortage = randInt(4, 25) * 1000;
+              const badDebt = allowance + shortage;
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '売掛金の貸倒処理（引当金取崩）',
+                question: `前期に売り上げた得意先が倒産したため、同店に対する売掛金 ${fmt(badDebt)}円 が回収不能となった。なお、貸倒引当金の残高が ${fmt(allowance)}円 ある。`,
+                debit: [
+                  { account: '貸倒引当金', amount: allowance },
+                  { account: '貸倒損失', amount: shortage }
+                ],
+                credit: [{ account: '売掛金', amount: badDebt }],
+                explanation:
+                  `前期以前に発生した売掛金が貸し倒れたときは、まず設定してあった「貸倒引当金 ${fmt(allowance)}円」を取り崩し（借方）、引当金で不足する分（${fmt(badDebt)}円 − ${fmt(allowance)}円 ＝ ${fmt(shortage)}円）を「貸倒損失」として費用処理します。`
+              };
+            }
+          }
+        },
+
+        // Pattern 9: 経過勘定（前払費用・未払費用・月割計算）
+        {
+          category: 'accruals_tax',
+          fn: function () {
+            if (Math.random() < 0.55) {
+              const monthlyFee = randInt(2, 12) * 1000;
+              const annualFee = monthlyFee * 12;
+              const startInfo = pick([
+                { month: 6, nextMonths: 2 },
+                { month: 7, nextMonths: 3 },
+                { month: 9, nextMonths: 5 },
+                { month: 10, nextMonths: 6 },
+                { month: 12, nextMonths: 8 },
+                { month: 1, nextMonths: 9 }
+              ]);
+              const prepaid = monthlyFee * startInfo.nextMonths;
+              const targetAcc = Math.random() < 0.5 ? { acc: '保険料', label: '火災保険料' } : { acc: '支払家賃', label: '店舗家賃' };
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '経過勘定（前払費用の繰延べ）',
+                question: `決算日（3月31日、会計期間：4月1日〜3月31日）にあたり、当期 ${startInfo.month}月1日に向こう1年分として支払い、全額を${targetAcc.acc}として処理していた${targetAcc.label} ${fmt(annualFee)}円 について、次期分を繰り延べる。`,
+                debit: [{ account: '前払費用', amount: prepaid }],
+                credit: [{ account: targetAcc.acc, amount: prepaid }],
+                explanation:
+                  `1. 1ヶ月あたりの金額：${fmt(annualFee)}円 ÷ 12ヶ月 ＝ ${fmt(monthlyFee)}円\n` +
+                  `2. ${startInfo.month}月1日からの1年分のうち、翌期（4月1日以降）に属する期間は ${startInfo.nextMonths}ヶ月分 です。\n` +
+                  `3. 次期分（前払分）：${fmt(monthlyFee)}円 × ${startInfo.nextMonths}ヶ月 ＝ ${fmt(prepaid)}円 を当期の費用（${targetAcc.acc}）から減額し、資産「前払費用」に振り替えます。`
+              };
+            } else {
+              const rate = pick([2, 3, 4, 6]);
+              const principal = randInt(2, 10) * 600000;
+              const months = pick([3, 4, 5, 6, 8, 9]);
+              const accrued = Math.round((principal * (rate / 100) * months) / 12);
+              const borrowMonth = 4 - months <= 0 ? 16 - months : 4 - months;
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '経過勘定（未払費用の見越計上）',
+                question: `決算日（3月31日）にあたり、当期 ${borrowMonth}月1日に借り入れた借入金 ${fmt(principal)}円（年利率 ${rate}%、利息は返済時に後払い）について、当期経過分（${months}ヶ月分）の利息を見越計上する。`,
+                debit: [{ account: '支払利息', amount: accrued }],
+                credit: [{ account: '未払費用', amount: accrued }],
+                explanation:
+                  `1. 年間利息：${fmt(principal)}円 × ${rate}% ＝ ${fmt((principal * rate) / 100)}円\n` +
+                  `2. 当期経過分（${months}ヶ月分）：${fmt((principal * rate) / 100)}円 × ${months}ヶ月 ÷ 12ヶ月 ＝ ${fmt(accrued)}円\n` +
+                  `3. 当期の費用として借方「支払利息 ${fmt(accrued)}円」、未払いの負債として貸方「未払費用 ${fmt(accrued)}円」を計上します。`
+              };
+            }
+          }
+        },
+
+        // Pattern 10: 給与源泉徴収・社会保険料預り / 法人税等の計上
+        {
+          category: 'accruals_tax',
+          fn: function () {
+            if (Math.random() < 0.6) {
+              const salary = randInt(25, 65) * 10000;
+              const incomeTax = randInt(8, 25) * 1000;
+              const socialIns = randInt(25, 65) * 1000;
+              const withheld = incomeTax + socialIns;
+              const netPay = salary - withheld;
+
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '給与の支払いと源泉徴収・社会保険料',
+                question: `従業員に対する今月分の給料総額 ${fmt(salary)}円 から、源泉所得税 ${fmt(incomeTax)}円 および社会保険料の従業員負担分 ${fmt(socialIns)}円 を差し引き、残額を普通預金口座から従業員の口座へ振り込んだ。`,
+                debit: [{ account: '給料', amount: salary }],
+                credit: [
+                  { account: '普通預金', amount: netPay },
+                  { account: '預り金', amount: withheld }
+                ],
+                explanation:
+                  `1. 借方には給料総額 ${fmt(salary)}円 を「給料」として計上します。\n` +
+                  `2. 従業員から預かった源泉所得税（${fmt(incomeTax)}円）と社会保険料（${fmt(socialIns)}円）の合計 ${fmt(withheld)}円 は、後日納付する義務があるため「預り金」（負債）とします。\n` +
+                  `3. 差引支給額（${fmt(salary)}円 − ${fmt(withheld)}円 ＝ ${fmt(netPay)}円）を「普通預金」の減少として貸方に記入します。`
+              };
+            } else {
+              const corpTax = randInt(15, 85) * 10000;
+              return {
+                id: 'rand_' + Date.now() + '_' + randInt(100, 999),
+                source: 'random',
+                topic: '法人税等の決算計上',
+                question: `決算にあたり、当期の法人税、住民税及び事業税の年税額が ${fmt(corpTax)}円 と確定した（中間納付は行っていない）。`,
+                debit: [{ account: '法人税、住民税及び事業税', amount: corpTax }],
+                credit: [{ account: '未払法人税等', amount: corpTax }],
+                explanation:
+                  `当期の確定した法人税等は、借方に費用科目「法人税、住民税及び事業税 ${fmt(corpTax)}円」を計上し、まだ納付していないため貸方に負債科目「未払法人税等 ${fmt(corpTax)}円」を計上します。`
+              };
+            }
+          }
+        }
+      ];
+
+      function generateRandomProblem(category) {
+        const pool = category && category !== 'all'
+          ? GENERATORS.filter(g => g.category === category)
+          : GENERATORS;
+        const chosen = pick(pool.length > 0 ? pool : GENERATORS);
+        return chosen.fn();
+      }
+
+      // ==========================================
+      // 4. 状態管理
+      // ==========================================
+      const state = {
+        mode: 'random',
+        currentQuestion: null,
+        questionCounter: 0,
+        debitRows: [{ account: '', amount: '' }, { account: '', amount: '' }],
+        creditRows: [{ account: '', amount: '' }, { account: '', amount: '' }],
+        isGraded: false,
+        aiLoading: false,
+        extraAccounts: [],
+        reviewQueue: [],
+        stats: { total: 0, correct: 0, streak: 0 },
+        reviewIndex: 0
+      };
+
+      function loadPersistentData() {
+        try {
+          const rev = JSON.parse(localStorage.getItem(STORAGE_KEYS.REVIEW) || '[]');
+          if (Array.isArray(rev)) state.reviewQueue = rev;
+        } catch (_) {
+          state.reviewQueue = [];
+        }
+        try {
+          const st = JSON.parse(localStorage.getItem(STORAGE_KEYS.STATS) || '{}');
+          if (typeof st.total === 'number') {
+            state.stats = {
+              total: st.total || 0,
+              correct: st.correct || 0,
+              streak: st.streak || 0
+            };
+          }
+        } catch (_) {}
+      }
+
+      function saveReviewQueue() {
+        localStorage.setItem(STORAGE_KEYS.REVIEW, JSON.stringify(state.reviewQueue));
+        updateReviewTabLabel();
+      }
+
+      function saveStats() {
+        localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(state.stats));
+        renderStats();
+      }
+
+      // ==========================================
+      // 5. DOM 参照
+      // ==========================================
+      const el = {
+        statTotal: document.getElementById('statTotal'),
+        statRate: document.getElementById('statRate'),
+        statStreak: document.getElementById('statStreak'),
+        toggleSettingsBtn: document.getElementById('toggleSettingsBtn'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        settingsPanel: document.getElementById('settingsPanel'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
+        clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
+        apiKeyStatus: document.getElementById('apiKeyStatus'),
+        modeTabs: document.querySelectorAll('.mode-tab'),
+        reviewTabBtn: document.getElementById('reviewTabBtn'),
+        randomControls: document.getElementById('randomControls'),
+        aiControls: document.getElementById('aiControls'),
+        reviewControls: document.getElementById('reviewControls'),
+        randomCategorySelect: document.getElementById('randomCategorySelect'),
+        nextRandomBtn: document.getElementById('nextRandomBtn'),
+        aiTopicSelect: document.getElementById('aiTopicSelect'),
+        generateAiBtn: document.getElementById('generateAiBtn'),
+        nextReviewBtn: document.getElementById('nextReviewBtn'),
+        clearReviewBtn: document.getElementById('clearReviewBtn'),
+        inlineAlert: document.getElementById('inlineAlert'),
+        questionArea: document.getElementById('questionArea'),
+        emptyState: document.getElementById('emptyState'),
+        qTopic: document.getElementById('qTopic'),
+        qSource: document.getElementById('qSource'),
+        qExtraMeta: document.getElementById('qExtraMeta'),
+        qNumber: document.getElementById('qNumber'),
+        qText: document.getElementById('qText'),
+        debitRows: document.getElementById('debitRows'),
+        creditRows: document.getElementById('creditRows'),
+        addDebitRowBtn: document.getElementById('addDebitRowBtn'),
+        addCreditRowBtn: document.getElementById('addCreditRowBtn'),
+        debitTotal: document.getElementById('debitTotal'),
+        creditTotal: document.getElementById('creditTotal'),
+        balanceStatus: document.getElementById('balanceStatus'),
+        validationMsg: document.getElementById('validationMsg'),
+        journalForm: document.getElementById('journalForm'),
+        submitAnswerBtn: document.getElementById('submitAnswerBtn'),
+        resetInputBtn: document.getElementById('resetInputBtn'),
+        afterNextBtn: document.getElementById('afterNextBtn'),
+        resultPanel: document.getElementById('resultPanel'),
+        resultBanner: document.getElementById('resultBanner'),
+        resultHeading: document.getElementById('resultHeading'),
+        resultSub: document.getElementById('resultSub'),
+        userAnswerTable: document.getElementById('userAnswerTable'),
+        correctAnswerTable: document.getElementById('correctAnswerTable'),
+        explanationText: document.getElementById('explanationText'),
+        resetStatsBtn: document.getElementById('resetStatsBtn')
+      };
+
+      // ==========================================
+      // 6. UI レンダリング
+      // ==========================================
+      function renderStats() {
+        el.statTotal.textContent = state.stats.total;
+        const rate = state.stats.total > 0 ? Math.round((state.stats.correct / state.stats.total) * 100) : 0;
+        el.statRate.textContent = rate + '%';
+        el.statStreak.textContent = state.stats.streak;
+      }
+
+      function updateReviewTabLabel() {
+        el.reviewTabBtn.textContent = `復習モード (${state.reviewQueue.length})`;
+      }
+
+      function renderApiKeyStatus() {
+        const key = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+        if (key) {
+          const masked = key.length > 8 ? key.slice(0, 6) + '••••' + key.slice(-4) : '保存済み';
+          el.apiKeyStatus.textContent = `現在の設定：${masked}（ブラウザ内に保存済み）`;
+          el.apiKeyStatus.className = 'settings-status saved';
+          el.apiKeyInput.value = key;
+        } else {
+          el.apiKeyStatus.textContent = '現在APIキーは未設定です。AI初見問題モードを使うには入力して保存してください。';
+          el.apiKeyStatus.className = 'settings-status';
+          el.apiKeyInput.value = '';
+        }
+      }
+
+      function buildAccountOptionsHtml(selectedValue) {
+        let html = '<option value="">-- 勘定科目を選択 --</option>';
+        ACCOUNT_GROUPS.forEach(g => {
+          html += `<optgroup label="${escapeHtml(g.group)}">`;
+          g.items.forEach(acc => {
+            const sel = acc === selectedValue ? ' selected' : '';
+            html += `<option value="${escapeHtml(acc)}"${sel}>${escapeHtml(acc)}</option>`;
+          });
+          html += '</optgroup>';
+        });
+        if (state.extraAccounts.length > 0) {
+          html += '<optgroup label="AI出題の追加科目">';
+          state.extraAccounts.forEach(acc => {
+            const sel = acc === selectedValue ? ' selected' : '';
+            html += `<option value="${escapeHtml(acc)}"${sel}>${escapeHtml(acc)}</option>`;
+          });
+          html += '</optgroup>';
+        }
+        return html;
+      }
+
+      function renderJournalRows() {
+        renderSideRows('debit', el.debitRows, state.debitRows);
+        renderSideRows('credit', el.creditRows, state.creditRows);
+        el.addDebitRowBtn.style.display = state.debitRows.length >= 4 || state.isGraded ? 'none' : 'block';
+        el.addCreditRowBtn.style.display = state.creditRows.length >= 4 || state.isGraded ? 'none' : 'block';
+        updateTotals();
+      }
+
+      function renderSideRows(side, container, rows) {
+        container.innerHTML = '';
+        rows.forEach((row, idx) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'entry-row';
+
+          const select = document.createElement('select');
+          select.className = 'account-select';
+          select.disabled = state.isGraded;
+          select.setAttribute('aria-label', `${side === 'debit' ? '借方' : '貸方'} 勘定科目 ${idx + 1}行目`);
+          select.innerHTML = buildAccountOptionsHtml(row.account);
+          select.addEventListener('change', (e) => {
+            rows[idx].account = e.target.value;
+          });
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.inputMode = 'numeric';
+          input.className = 'amount-input';
+          input.disabled = state.isGraded;
+          input.placeholder = '金額';
+          input.value = row.amount;
+          input.setAttribute('aria-label', `${side === 'debit' ? '借方' : '貸方'} 金額 ${idx + 1}行目`);
+          input.addEventListener('input', (e) => {
+            rows[idx].amount = e.target.value;
+            updateTotals();
+          });
+          input.addEventListener('blur', (e) => {
+            const num = normalizeNumberInput(e.target.value);
+            if (num > 0) {
+              rows[idx].amount = fmt(num);
+              e.target.value = rows[idx].amount;
+            } else if (!e.target.value.trim()) {
+              rows[idx].amount = '';
+            }
+            updateTotals();
+          });
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'btn-icon';
+          removeBtn.textContent = '×';
+          removeBtn.title = 'この行をクリア/削除';
+          removeBtn.disabled = state.isGraded;
+          removeBtn.addEventListener('click', () => {
+            if (rows.length > 2) {
+              rows.splice(idx, 1);
+            } else {
+              rows[idx].account = '';
+              rows[idx].amount = '';
+            }
+            renderJournalRows();
+          });
+
+          rowEl.appendChild(select);
+          rowEl.appendChild(input);
+          rowEl.appendChild(removeBtn);
+          container.appendChild(rowEl);
+        });
+      }
+
+      function updateTotals() {
+        const dSum = state.debitRows.reduce((s, r) => s + normalizeNumberInput(r.amount), 0);
+        const cSum = state.creditRows.reduce((s, r) => s + normalizeNumberInput(r.amount), 0);
+        el.debitTotal.textContent = fmt(dSum);
+        el.creditTotal.textContent = fmt(cSum);
+
+        if (dSum === 0 && cSum === 0) {
+          el.balanceStatus.textContent = '金額を入力してください';
+          el.balanceStatus.className = 'balance-indicator balance-diff';
+        } else if (dSum === cSum) {
+          el.balanceStatus.textContent = '借方・貸方の合計が一致しています';
+          el.balanceStatus.className = 'balance-indicator balance-ok';
+        } else {
+          const diff = Math.abs(dSum - cSum);
+          el.balanceStatus.textContent = `貸借差額：${fmt(diff)} 円`;
+          el.balanceStatus.className = 'balance-indicator balance-diff';
+        }
+      }
+
+      function showInlineAlert(type, message, actionLabel, actionFn) {
+        if (!message) {
+          el.inlineAlert.innerHTML = '';
+          return;
+        }
+        const div = document.createElement('div');
+        div.className = `notice ${type}`;
+        const p = document.createElement('div');
+        p.textContent = message;
+        div.appendChild(p);
+        if (actionLabel && actionFn) {
+          const actions = document.createElement('div');
+          actions.className = 'notice-actions';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-outline';
+          btn.textContent = actionLabel;
+          btn.addEventListener('click', actionFn);
+          actions.appendChild(btn);
+          div.appendChild(actions);
+        }
+        el.inlineAlert.innerHTML = '';
+        el.inlineAlert.appendChild(div);
+      }
+
+      function loadQuestion(q) {
+        state.currentQuestion = q;
+        state.isGraded = false;
+        state.extraAccounts = [];
+
+        if (q) {
+          const neededAccounts = [...q.debit, ...q.credit].map(e => e.account);
+          neededAccounts.forEach(acc => {
+            if (acc && !ALL_ACCOUNTS.includes(acc) && !state.extraAccounts.includes(acc)) {
+              state.extraAccounts.push(acc);
+            }
+          });
+        }
+
+        if (!q) {
+          el.questionArea.style.display = 'none';
+          el.emptyState.style.display = 'block';
+          return;
+        }
+
+        el.emptyState.style.display = 'none';
+        el.questionArea.style.display = 'block';
+        state.questionCounter += 1;
+
+        const neededDebitRows = Math.max(2, q.debit.length);
+        const neededCreditRows = Math.max(2, q.credit.length);
+        state.debitRows = Array.from({ length: neededDebitRows }, () => ({ account: '', amount: '' }));
+        state.creditRows = Array.from({ length: neededCreditRows }, () => ({ account: '', amount: '' }));
+
+        el.qTopic.textContent = q.topic || '仕訳問題';
+        el.qSource.textContent = q.source === 'ai' ? 'AI初見問題 (gemini-2.5-flash)' : '無限ランダム生成';
+        el.qExtraMeta.textContent = state.mode === 'review' ? ` · 復習待ち残り ${state.reviewQueue.length}問` : '';
+        el.qNumber.textContent = '#' + state.questionCounter;
+        el.qText.textContent = q.question;
+
+        el.validationMsg.innerHTML = '';
+        el.resultPanel.style.display = 'none';
+        el.submitAnswerBtn.style.display = 'inline-flex';
+        el.resetInputBtn.style.display = 'inline-flex';
+        el.afterNextBtn.style.display = 'none';
+
+        renderJournalRows();
+      }
+
+      // ==========================================
+      // 7. 採点ロジック（順序不問・勘定科目別合算比較）
+      // ==========================================
+      function aggregateEntries(rows) {
+        const map = {};
+        rows.forEach(r => {
+          if (r.account && r.amount > 0) {
+            map[r.account] = (map[r.account] || 0) + r.amount;
+          }
+        });
+        return map;
+      }
+
+      function mapsEqual(a, b) {
+        const keysA = Object.keys(a);
+        const keysB = Object.keys(b);
+        if (keysA.length !== keysB.length) return false;
+        return keysA.every(k => a[k] === b[k]);
+      }
+
+      function buildLedgerTableHtml(debitList, creditList) {
+        const maxLen = Math.max(debitList.length, creditList.length, 1);
+        let html = '<thead><tr><th>借方科目</th><th class="num">金額</th><th>貸方科目</th><th class="num">金額</th></tr></thead><tbody>';
+        for (let i = 0; i < maxLen; i++) {
+          const d = debitList[i];
+          const c = creditList[i];
+          html += '<tr>';
+          html += `<td>${d ? escapeHtml(d.account) : ''}</td>`;
+          html += `<td class="num">${d ? fmt(d.amount) : ''}</td>`;
+          html += `<td>${c ? escapeHtml(c.account) : ''}</td>`;
+          html += `<td class="num">${c ? fmt(c.amount) : ''}</td>`;
+          html += '</tr>';
+        }
+        html += '</tbody>';
+        return html;
+      }
+
+      function handleGradeSubmit(e) {
+        e.preventDefault();
+        if (!state.currentQuestion || state.isGraded) return;
+
+        el.validationMsg.innerHTML = '';
+
+        const checkPartial = (rows, sideLabel) => {
+          for (let i = 0; i < rows.length; i++) {
+            const acc = rows[i].account;
+            const amt = normalizeNumberInput(rows[i].amount);
+            if ((acc && amt <= 0) || (!acc && amt > 0)) {
+              return `${sideLabel}の ${i + 1}行目：勘定科目と金額の両方を入力してください。`;
+            }
+          }
+          return null;
+        };
+
+        const errMsg = checkPartial(state.debitRows, '借方') || checkPartial(state.creditRows, '貸方');
+        if (errMsg) {
+          el.validationMsg.innerHTML = `<div class="notice error">${escapeHtml(errMsg)}</div>`;
+          return;
+        }
+
+        const userDebit = state.debitRows
+          .map(r => ({ account: r.account, amount: normalizeNumberInput(r.amount) }))
+          .filter(r => r.account && r.amount > 0);
+        const userCredit = state.creditRows
+          .map(r => ({ account: r.account, amount: normalizeNumberInput(r.amount) }))
+          .filter(r => r.account && r.amount > 0);
+
+        if (userDebit.length === 0 || userCredit.length === 0) {
+          el.validationMsg.innerHTML = '<div class="notice error">借方・貸方の両方に少なくとも1つ仕訳を入力してください。</div>';
+          return;
+        }
+
+        const q = state.currentQuestion;
+        const isCorrect =
+          mapsEqual(aggregateEntries(userDebit), aggregateEntries(q.debit)) &&
+          mapsEqual(aggregateEntries(userCredit), aggregateEntries(q.credit));
+
+        state.isGraded = true;
+        state.stats.total += 1;
+        if (isCorrect) {
+          state.stats.correct += 1;
+          state.stats.streak += 1;
+        } else {
+          state.stats.streak = 0;
+        }
+        saveStats();
+
+        let reviewMessage = '';
+        if (state.mode === 'review') {
+          if (isCorrect) {
+            state.reviewQueue = state.reviewQueue.filter(item => item.id !== q.id);
+            saveReviewQueue();
+            reviewMessage = '復習リストから完了済みとして削除しました';
+          } else {
+            reviewMessage = '引き続き復習リストに保存されています';
+          }
+        } else if (!isCorrect) {
+          const exists = state.reviewQueue.some(item => item.id === q.id);
+          if (!exists) {
+            state.reviewQueue.unshift({
+              id: q.id,
+              source: q.source,
+              topic: q.topic,
+              question: q.question,
+              debit: q.debit,
+              credit: q.credit,
+              explanation: q.explanation,
+              savedAt: Date.now()
+            });
+            saveReviewQueue();
+          }
+          reviewMessage = '復習リストに保存しました';
+        }
+
+        el.resultBanner.className = 'result-banner ' + (isCorrect ? 'correct' : 'incorrect');
+        el.resultHeading.textContent = isCorrect ? '○ 正解！' : '✕ 不正解';
+        el.resultSub.textContent = reviewMessage;
+
+        el.userAnswerTable.innerHTML = buildLedgerTableHtml(userDebit, userCredit);
+        el.correctAnswerTable.innerHTML = buildLedgerTableHtml(q.debit, q.credit);
+        el.explanationText.textContent = q.explanation;
+
+        el.resultPanel.style.display = 'block';
+        el.submitAnswerBtn.style.display = 'none';
+        el.resetInputBtn.style.display = 'none';
+        el.afterNextBtn.style.display = 'inline-flex';
+        el.afterNextBtn.textContent = state.mode === 'ai' ? 'AIで次の問題を作る' : '次の問題へ進む';
+
+        renderJournalRows();
+      }
+
+      // ==========================================
+      // 8. Gemini API 連携（AI初見問題モード）
+      // ==========================================
+      async function generateAiProblem() {
+        const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+        if (!apiKey) {
+          showInlineAlert(
+            'warn',
+            'AI初見問題モードを使用するには、画面上部の「API設定」からご自身のGemini APIキー（無料枠）を登録してください。APIキーなしでも「無限ランダム演習」はそのままご利用いただけます。',
+            'API設定を開く',
+            () => {
+              el.settingsPanel.classList.add('open');
+              el.apiKeyInput.focus();
+            }
+          );
+          return;
+        }
+
+        showInlineAlert('', '');
+        state.aiLoading = true;
+        el.generateAiBtn.disabled = true;
+        el.generateAiBtn.innerHTML = '<span class="spinner"></span><span>AIが問題を作成中...</span>';
+
+        const selectedTheme = el.aiTopicSelect.value;
+        const promptText = `あなたは日商簿記3級（現行試験範囲）の作問担当講師です。
+次の条件に従い、オリジナルの仕訳問題を1問だけJSON形式で作成してください。
+
+【出題テーマ】
+${selectedTheme}
+
+【必須ルール】
+1. 現行の日商簿記3級の範囲に厳密に準拠すること（手形の裏書・割引、有価証券、圧縮記帳、外貨建取引、税効果会計などの2級論点は絶対に出題しないこと）。
+2. 金額の計算が割り切れる自然な数値にすること。
+3. 借方金額の合計と貸方金額の合計を必ず完全に一致させること。
+4. 勘定科目名は原則として次のリストから正確な表記を使うこと：
+${ALL_ACCOUNTS.join('、')}
+5. 解説には、計算式や仕訳の根拠（資産・負債・純資産・収益・費用の増減）を初学者にも分かりやすく記載すること。`;
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: promptText }] }],
+              generationConfig: {
+                temperature: 0.9,
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: 'OBJECT',
+                  properties: {
+                    topic: { type: 'STRING', description: '論点名（例：前払費用の決算整理）' },
+                    question: { type: 'STRING', description: '日商簿記3級の仕訳問題文' },
+                    debit: {
+                      type: 'ARRAY',
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          account: { type: 'STRING' },
+                          amount: { type: 'INTEGER' }
+                        },
+                        required: ['account', 'amount']
+                      }
+                    },
+                    credit: {
+                      type: 'ARRAY',
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          account: { type: 'STRING' },
+                          amount: { type: 'INTEGER' }
+                        },
+                        required: ['account', 'amount']
+                      }
+                    },
+                    explanation: { type: 'STRING', description: '詳しい解説と計算式' }
+                  },
+                  required: ['topic', 'question', 'debit', 'credit', 'explanation']
+                }
+              }
+            })
+          });
+
+          if (!response.ok) {
+            let errDetail = '';
+            try {
+              const errJson = await response.json();
+              errDetail = errJson?.error?.message || '';
+            } catch (_) {}
+
+            if (response.status === 400 || response.status === 401 || response.status === 403) {
+              throw new Error(`APIキーが無効または権限がありません（HTTP ${response.status}）。「API設定」からキーが正しく入力されているかご確認ください。${errDetail ? ' 詳細: ' + errDetail : ''}`);
+            } else if (response.status === 429) {
+              throw new Error('Gemini APIの無料枠リクエスト上限（レート制限）に達しました。1分ほど待ってから再度お試しください。');
+            } else {
+              throw new Error(`Gemini API呼び出しに失敗しました（HTTP ${response.status}）。${errDetail}`);
+            }
+          }
+
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('AIからの応答が空でした。もう一度お試しください。');
+          }
+
+          const parsed = JSON.parse(rawText);
+          if (!parsed.question || !Array.isArray(parsed.debit) || !Array.isArray(parsed.credit) || parsed.debit.length === 0 || parsed.credit.length === 0) {
+            throw new Error('生成された問題データの形式が不正でした。もう一度生成ボタンを押してください。');
+          }
+
+          const dSum = parsed.debit.reduce((s, r) => s + Number(r.amount || 0), 0);
+          const cSum = parsed.credit.reduce((s, r) => s + Number(r.amount || 0), 0);
+          if (dSum <= 0 || dSum !== cSum) {
+            throw new Error('生成された仕訳の貸借合計が一致しませんでした。もう一度生成ボタンを押してください。');
+          }
+
+          loadQuestion({
+            id: 'ai_' + Date.now() + '_' + randInt(100, 999),
+            source: 'ai',
+            topic: parsed.topic || 'AIオリジナル問題',
+            question: parsed.question,
+            debit: parsed.debit.map(x => ({ account: String(x.account).trim(), amount: Number(x.amount) })),
+            credit: parsed.credit.map(x => ({ account: String(x.account).trim(), amount: Number(x.amount) })),
+            explanation: parsed.explanation
+          });
+        } catch (err) {
+          const msg = err?.message?.includes('Failed to fetch')
+            ? 'ネットワークに接続できませんでした。インターネット接続を確認するか、「無限ランダム演習」モードをご利用ください。'
+            : (err?.message || 'AI問題の作成中にエラーが発生しました。');
+          showInlineAlert('error', msg);
+        } finally {
+          state.aiLoading = false;
+          el.generateAiBtn.disabled = false;
+          el.generateAiBtn.textContent = 'AIで新作問題を作る';
+        }
+      }
+
+      // ==========================================
+      // 9. モード切替・復習ロジック
+      // ==========================================
+      function switchMode(newMode) {
+        state.mode = newMode;
+        showInlineAlert('', '');
+
+        el.modeTabs.forEach(btn => {
+          const active = btn.dataset.mode === newMode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        el.randomControls.style.display = newMode === 'random' ? 'flex' : 'none';
+        el.aiControls.style.display = newMode === 'ai' ? 'flex' : 'none';
+        el.reviewControls.style.display = newMode === 'review' ? 'flex' : 'none';
+
+        if (newMode === 'random') {
+          loadQuestion(generateRandomProblem(el.randomCategorySelect.value));
+        } else if (newMode === 'ai') {
+          const hasKey = Boolean((localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim());
+          if (!hasKey) {
+            loadQuestion(null);
+            el.emptyState.innerHTML = `
+              <h2>AI初見問題モード（Gemini API連携）</h2>
+              <p>ご自身の Gemini APIキー（無料枠）を設定すると、初見のオリジナル仕訳問題をその場で生成できます。</p>
+              <button type="button" class="btn-primary" id="emptyOpenSettingsBtn">APIキーを設定する</button>
+            `;
+            document.getElementById('emptyOpenSettingsBtn').addEventListener('click', () => {
+              el.settingsPanel.classList.add('open');
+              el.apiKeyInput.focus();
+            });
+          } else if (!state.currentQuestion || state.currentQuestion.source !== 'ai') {
+            loadQuestion(null);
+            el.emptyState.innerHTML = `
+              <h2>AIで新作問題を作成できます</h2>
+              <p>上の「テーマ」を選んで「AIで新作問題を作る」ボタンを押してください。</p>
+              <button type="button" class="btn-primary" id="emptyAiStartBtn">AIで新作問題を作る</button>
+            `;
+            document.getElementById('emptyAiStartBtn').addEventListener('click', generateAiProblem);
+          }
+        } else if (newMode === 'review') {
+          loadNextReviewProblem(false);
+        }
+      }
+
+      function loadNextReviewProblem(advanceIndex) {
+        if (state.reviewQueue.length === 0) {
+          loadQuestion(null);
+          el.emptyState.innerHTML = `
+            <h2>復習リストは空です</h2>
+            <p>現在、間違えて復習待ちになっている問題はありません。「無限ランダム演習」または「AI初見問題」で間違えた問題が自動的にここへ保存されます。</p>
+            <button type="button" class="btn-primary" id="backToRandomBtn">無限ランダム演習へ戻る</button>
+          `;
+          document.getElementById('backToRandomBtn').addEventListener('click', () => switchMode('random'));
+          return;
+        }
+        if (advanceIndex) {
+          state.reviewIndex = (state.reviewIndex + 1) % state.reviewQueue.length;
+        } else {
+          state.reviewIndex = 0;
+        }
+        const q = state.reviewQueue[state.reviewIndex];
+        loadQuestion(q);
+      }
+
+      // ==========================================
+      // 10. イベントリスナー登録 & 初期化
+      // ==========================================
+      el.toggleSettingsBtn.addEventListener('click', () => {
+        el.settingsPanel.classList.toggle('open');
+      });
+
+      el.closeSettingsBtn.addEventListener('click', () => {
+        el.settingsPanel.classList.remove('open');
+      });
+
+      el.saveApiKeyBtn.addEventListener('click', () => {
+        const val = el.apiKeyInput.value.trim();
+        if (!val) {
+          el.apiKeyStatus.textContent = 'APIキーが入力されていません。';
+          el.apiKeyStatus.className = 'settings-status';
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+        renderApiKeyStatus();
+        showInlineAlert('', '');
+        if (state.mode === 'ai' && !state.currentQuestion) {
+          switchMode('ai');
+        }
+      });
+
+      el.clearApiKeyBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        renderApiKeyStatus();
+        if (state.mode === 'ai') {
+          switchMode('ai');
+        }
+      });
+
+      el.modeTabs.forEach(btn => {
+        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      });
+
+      el.randomCategorySelect.addEventListener('change', () => {
+        loadQuestion(generateRandomProblem(el.randomCategorySelect.value));
+      });
+
+      el.nextRandomBtn.addEventListener('click', () => {
+        loadQuestion(generateRandomProblem(el.randomCategorySelect.value));
+      });
+
+      el.generateAiBtn.addEventListener('click', generateAiProblem);
+
+      el.nextReviewBtn.addEventListener('click', () => {
+        loadNextReviewProblem(true);
+      });
+
+      el.clearReviewBtn.addEventListener('click', () => {
+        if (state.reviewQueue.length === 0) return;
+        state.reviewQueue = [];
+        saveReviewQueue();
+        loadNextReviewProblem(false);
+      });
+
+      el.addDebitRowBtn.addEventListener('click', () => {
+        if (state.debitRows.length < 4 && !state.isGraded) {
+          state.debitRows.push({ account: '', amount: '' });
+          renderJournalRows();
+        }
+      });
+
+      el.addCreditRowBtn.addEventListener('click', () => {
+        if (state.creditRows.length < 4 && !state.isGraded) {
+          state.creditRows.push({ account: '', amount: '' });
+          renderJournalRows();
+        }
+      });
+
+      el.resetInputBtn.addEventListener('click', () => {
+        if (state.isGraded) return;
+        state.debitRows = state.debitRows.map(() => ({ account: '', amount: '' }));
+        state.creditRows = state.creditRows.map(() => ({ account: '', amount: '' }));
+        el.validationMsg.innerHTML = '';
+        renderJournalRows();
+      });
+
+      el.journalForm.addEventListener('submit', handleGradeSubmit);
+
+      el.afterNextBtn.addEventListener('click', () => {
+        if (state.mode === 'random') {
+          loadQuestion(generateRandomProblem(el.randomCategorySelect.value));
+        } else if (state.mode === 'ai') {
+          generateAiProblem();
+        } else if (state.mode === 'review') {
+          loadNextReviewProblem(false);
+        }
+      });
+
+      el.resetStatsBtn.addEventListener('click', () => {
+        state.stats = { total: 0, correct: 0, streak: 0 };
+        saveStats();
+      });
+
+      // 起動処理
+      loadPersistentData();
+      renderStats();
+      updateReviewTabLabel();
+      renderApiKeyStatus();
+      loadQuestion(generateRandomProblem('all'));
+    })();
+  </script>
+</body>
+</html>
